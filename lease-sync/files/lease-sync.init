@@ -107,7 +107,9 @@ EOF
     # Add peers from UCI (list option)
     config_list_foreach config peer add_peer
 
-    logger -t lease-sync -p daemon.info "Configuration generated with $(grep -c '^peer=' "$CONF" 2>/dev/null || echo 0) peers"
+    local peers
+    peers=$(grep -c '^peer=' "$CONF") || peers=0
+    logger -t lease-sync -p daemon.info "Configuration generated with $peers peers"
 
     procd_open_instance lease-sync
     procd_set_param command "$PROG" -c "$CONF"
