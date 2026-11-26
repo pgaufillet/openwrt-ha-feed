@@ -243,8 +243,6 @@ case "$mode" in
 	hotplug)
 		record=/tmp/char-ubus
 		: > "$record"
-		mkdir -p /etc/lease-sync
-		echo char-node > /etc/lease-sync/node-id
 		IFS='
 '
 		# dnsmasq runs the script with its own environment only
@@ -261,7 +259,7 @@ case "$mode" in
 		echo "== lease-sync hotplug rc=$?"
 		echo "== ubus send"
 		sed -n 's/^send //p' "$record" |
-			sed 's/"timestamp":[0-9]*/"timestamp":(now)/; s/,"/,\n"/g'
+			sed 's/,"/,\n"/g'
 		echo "== log"
 		cat "$CHAR_LOG"
 		;;

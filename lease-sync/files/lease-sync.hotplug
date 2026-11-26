@@ -12,20 +12,10 @@
 # Configuration
 UBUS_EVENT="dhcp.lease"
 LOG_TAG="lease-sync-hotplug"
-NODE_ID_FILE="/etc/lease-sync/node-id"
 
 # Logging function
 log() {
     logger -t "$LOG_TAG" -p "daemon.$1" "$2"
-}
-
-# Get or generate node ID
-get_node_id() {
-    if [ -f "$NODE_ID_FILE" ]; then
-        cat "$NODE_ID_FILE"
-    else
-        cat /sys/class/net/br-lan/address 2>/dev/null || hostname
-    fi
 }
 
 # Sanitize a string for safe JSON embedding.
@@ -51,10 +41,6 @@ build_lease_json() {
     [ -n "$IPADDR" ] && json="${json},\"ip\":\"$IPADDR\""
     [ -n "$MACADDR" ] && json="${json},\"mac\":\"$MACADDR\""
     [ -n "$HOSTNAME" ] && json="${json},\"hostname\":\"$(sanitize_json "$HOSTNAME")\""
-
-    # Node identification
-    json="${json},\"node_id\":\"$(sanitize_json "$(get_node_id)")\""
-    json="${json},\"timestamp\":$(date +%s)"
 
     # Lease timing (from dnsmasq environment, validated as numeric)
     case "$DNSMASQ_LEASE_EXPIRES" in
