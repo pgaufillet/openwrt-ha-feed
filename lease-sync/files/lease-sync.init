@@ -9,11 +9,9 @@ STOP=10
 USE_PROCD=1
 
 PROG=/usr/sbin/lease-sync
-CONF=/etc/lease-sync/config
+CONF=/var/etc/lease-sync.conf
 
 start_service() {
-    # Ensure configuration directory exists
-    [ -d /etc/lease-sync ] || mkdir -p /etc/lease-sync
     [ -d /var/lib/lease-sync ] || mkdir -p /var/lib/lease-sync
 
     # Generate configuration from UCI
@@ -41,6 +39,8 @@ start_service() {
 
     # Generate flat configuration file
     logger -t lease-sync -p daemon.info "Generating configuration from UCI"
+
+    [ -d /var/etc ] || mkdir -p /var/etc
 
     # May hold the PSK: readable by root only
     rm -f "$CONF"
@@ -96,6 +96,7 @@ EOF
 
 stop_service() {
     logger -t lease-sync -p daemon.info "Stopping lease-sync daemon"
+    rm -f "$CONF"
 }
 
 service_triggers() {

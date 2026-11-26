@@ -38,7 +38,8 @@ TEST_DIR="$(dirname "$SCRIPT_DIR")"
 LEASE_SYNC_INIT="/etc/init.d/lease-sync"
 LEASE_SYNC_UCI="/etc/config/lease-sync"
 LEASE_SYNC_UCI_SAVED="/tmp/lease-sync.uci.saved"
-LEASE_SYNC_CONF="/etc/lease-sync/config"
+# Generated config, read from the instance command line
+LEASE_SYNC_CONF=""
 SYNC_PORT=5378
 CLIENT1="ha-client1"
 NODE1_SERVER="192.168.50.10"
@@ -58,6 +59,13 @@ TEST_LEASE_IP=""
 instance_pid() {
     exec_node "$1" sh -c "ubus call service list '{\"name\":\"$2\"}' |
         jsonfilter -e '@[\"$2\"].instances[\"$3\"].pid'" 2>/dev/null
+}
+
+# Config file a running procd instance was started with (-c)
+# Usage: conf=$(instance_conf "node" "service" "instance")
+instance_conf() {
+    exec_node "$1" sh -c "ubus call service list '{\"name\":\"$2\"}' |
+        jsonfilter -e '@[\"$2\"].instances[\"$3\"].command[2]'" 2>/dev/null
 }
 
 # Usage: peer_ip "node"
@@ -177,6 +185,13 @@ test_config_protected() {
     local rc=0 node mode
 
     for node in "$NODE1" "$NODE2"; do
+        LEASE_SYNC_CONF=$(instance_conf "$node" lease-sync lease-sync)
+        if [ -z "$LEASE_SYNC_CONF" ]; then
+            fail "$node: no config file in the lease-sync command line"
+            rc=1
+            continue
+        fi
+
         if exec_node "$node" grep -qx "psk_key=$TEST_KEY" "$LEASE_SYNC_CONF"; then
             pass "$node: $LEASE_SYNC_CONF holds psk_key"
         else
@@ -326,7 +341,7 @@ cleanup() {
         fi
         exec_node "$node" sh -c "
             [ -f $LEASE_SYNC_UCI_SAVED ] && mv $LEASE_SYNC_UCI_SAVED $LEASE_SYNC_UCI
-            rm -f $LEASE_SYNC_CONF
+            [ -z '$LEASE_SYNC_CONF' ] || rm -f '$LEASE_SYNC_CONF'
         "
     done
 

@@ -12,7 +12,7 @@ config lease-sync 'config'
 rc=0
 == log
 lease-sync|daemon.info|lease-sync disabled in UCI configuration
-== mode /etc/lease-sync/config
+== mode /var/etc/lease-sync.conf
 (absent)
-== /etc/lease-sync/config
+== /var/etc/lease-sync.conf
 (absent)

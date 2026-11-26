@@ -26,7 +26,7 @@
 #
 # lease-sync cases change /etc/config/lease-sync (the shipped file) and
 # observe the start of the working-tree standalone lease-sync init
-# script; the other modes use the installed one.
+# script, then STEP2=stop if set; the other modes use the installed one.
 
 exec 2>&1
 
@@ -42,7 +42,7 @@ cp "$CHAR/base-ha-cluster" /etc/config/ha-cluster
 cp "$CHAR/base-dhcp" /etc/config/dhcp
 cp /shipped/lease-sync /etc/config/lease-sync
 rm -rf /tmp/ha-cluster /etc/ha-cluster /tmp/dnsmasq*.d
-rm -f /etc/owsync/owsync.db /tmp/dhcp.leases /etc/lease-sync/config
+rm -f /etc/owsync/owsync.db /tmp/dhcp.leases /var/etc/lease-sync.conf
 
 # Standalone services enabled, whatever the image build left
 for service in keepalived owsync lease-sync; do
@@ -103,7 +103,9 @@ load_init() {
 	stop() {
 		stop_service
 		procd_kill ha-cluster
-		service_stopped
+		if type service_stopped >/dev/null 2>&1; then
+			service_stopped
+		fi
 	}
 }
 
@@ -259,7 +261,26 @@ case "$mode" in
 		cat "$CHAR_LOG"
 		;;
 	lease-sync)
-		conf=/etc/lease-sync/config
+		conf=/var/etc/lease-sync.conf
+		key="$(uci -q get lease-sync.config.psk_key)"
+
+		observe_lease_sync() {
+			echo "== log"
+			cat "$CHAR_LOG"
+			if [ -n "$key" ] && grep -qF "$key" "$CHAR_LOG"; then
+				echo "psk_key written to the log"
+				exit 1
+			fi
+			: > "$CHAR_LOG"
+			echo "== mode $conf"
+			if [ -f "$conf" ]; then
+				ls -l "$conf" | cut -d' ' -f1
+			else
+				echo "(absent)"
+			fi
+			show_file "$conf"
+		}
+
 		echo "== uci"
 		uci export lease-sync
 
@@ -268,20 +289,13 @@ case "$mode" in
 		echo "== start_service"
 		start_service
 		echo "rc=$?"
-		echo "== log"
-		cat "$CHAR_LOG"
-		echo "== mode $conf"
-		if [ -f "$conf" ]; then
-			ls -l "$conf" | cut -d' ' -f1
-		else
-			echo "(absent)"
-		fi
-		show_file "$conf"
+		observe_lease_sync
 
-		key="$(uci -q get lease-sync.config.psk_key)"
-		if [ -n "$key" ] && grep -qF "$key" "$CHAR_LOG"; then
-			echo "psk_key written to the log"
-			exit 1
+		if [ "$STEP2" = "stop" ]; then
+			echo "== stop"
+			stop
+			echo "rc=$?"
+			observe_lease_sync
 		fi
 		;;
 esac
