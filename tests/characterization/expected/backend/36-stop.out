@@ -255,7 +255,7 @@ ha-cluster|daemon.info|Removing dnsmasq HA overlay
 ha-cluster|daemon.info|Releasing service management back to standalone init scripts
 ha-cluster|daemon.info|Restored standalone service: keepalived
 ha-cluster|daemon.info|Restored standalone service: owsync
-lease-sync|daemon.info|lease-sync disabled in UCI configuration
+lease-sync|daemon.info|Standalone service disabled in /etc/config/lease-sync
 ha-cluster|daemon.info|Restored standalone service: lease-sync
 == ls /tmp/ha-cluster
 keepalived.conf

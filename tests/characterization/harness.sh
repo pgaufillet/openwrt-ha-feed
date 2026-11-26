@@ -25,8 +25,9 @@
 # then lease-sync's hotplug script with the variables it forwarded.
 #
 # lease-sync cases change /etc/config/lease-sync (the shipped file) and
-# observe the start of the working-tree standalone lease-sync init
-# script, then STEP2=stop if set; the other modes use the installed one.
+# observe the start of the standalone lease-sync init script, then
+# STEP2=stop if set. Every mode runs the working-tree lease-sync init
+# script, and the installed keepalived and owsync ones.
 
 exec 2>&1
 
@@ -43,6 +44,10 @@ cp "$CHAR/base-dhcp" /etc/config/dhcp
 cp /shipped/lease-sync /etc/config/lease-sync
 rm -rf /tmp/ha-cluster /etc/ha-cluster /tmp/dnsmasq*.d
 rm -f /etc/owsync/owsync.db /tmp/dhcp.leases /var/etc/lease-sync.conf
+
+# The working-tree lease-sync init script, installed
+cp /char-lease-sync-init /etc/init.d/lease-sync
+chmod 0755 /etc/init.d/lease-sync
 
 # Standalone services enabled, whatever the image build left
 for service in keepalived owsync lease-sync; do
@@ -306,7 +311,7 @@ case "$mode" in
 		echo "== uci"
 		uci export lease-sync
 
-		load_init /char-lease-sync-init
+		load_init /etc/init.d/lease-sync
 
 		echo "== start_service"
 		spy_creation

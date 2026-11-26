@@ -48,9 +48,9 @@ start_service() {
     local security_mode psk_key plain_mode_acknowledged
     config_get_bool enabled config enabled 0
 
-    # If disabled in UCI, don't start
+    # Only this service: ha-cluster runs its own instance regardless
     [ "$enabled" -eq 0 ] && {
-        logger -t lease-sync -p daemon.info "lease-sync disabled in UCI configuration"
+        logger -t lease-sync -p daemon.info "Standalone service disabled in /etc/config/lease-sync"
         return 0
     }
 
