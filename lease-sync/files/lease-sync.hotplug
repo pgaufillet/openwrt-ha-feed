@@ -81,6 +81,10 @@ build_lease_json() {
         case "$iaid_num" in
             ''|*[!0-9]*) log err "Invalid DNSMASQ_IAID='$DNSMASQ_IAID', skipping" ;;
             *)
+                # blobmsg has no unsigned type: send the signed 32-bit
+                # value, the daemon reads it back as unsigned
+                [ "$iaid_num" -lt 2147483648 ] ||
+                    iaid_num=$((iaid_num - 4294967296))
                 json="${json},\"iaid\":$iaid_num"
                 if echo "$DNSMASQ_IAID" | grep -q "^T"; then
                     json="${json},\"is_temporary\":1"
