@@ -58,12 +58,12 @@ endef
 
 define Package/lease-sync/postinst
 #!/bin/sh
-[ -n "$${IPKG_INSTROOT}" ] || {
-	rm -f /etc/lease-sync/config
-	rmdir /etc/lease-sync 2>/dev/null
-	echo "NOTE: Restart dnsmasq to activate the DHCP hotplug handler:"
-	echo "  /etc/init.d/dnsmasq restart"
-}
+[ -n "$${IPKG_INSTROOT}" ] && exit 0
+rm -f /etc/lease-sync/config
+rmdir /etc/lease-sync 2>/dev/null
+[ "$${PKG_UPGRADE}" = 1 ] && exit 0
+echo "NOTE: Restart dnsmasq to activate the DHCP hotplug handler:"
+echo "  /etc/init.d/dnsmasq restart"
 exit 0
 endef
 
