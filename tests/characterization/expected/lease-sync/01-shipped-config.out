@@ -20,3 +20,5 @@ lease-sync|daemon.info|lease-sync disabled in UCI configuration
 (absent)
 == /var/etc/lease-sync.conf
 (absent)
+== service_triggers
+reload_trigger [lease-sync]

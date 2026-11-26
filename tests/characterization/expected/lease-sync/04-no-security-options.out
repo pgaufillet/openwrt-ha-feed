@@ -16,7 +16,6 @@ instance [lease-sync]
 	set [limits] [nofile=1024 1024]
 	set [stdout] [1]
 	set [stderr] [1]
-	set [syslog] [1]
 end
 rc=0
 == mode at creation
@@ -39,3 +38,5 @@ sync_interval=30
 peer_timeout=120
 log_level=2
 peer=172.30.0.11
+== service_triggers
+reload_trigger [lease-sync]

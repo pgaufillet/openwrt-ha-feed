@@ -318,6 +318,8 @@ case "$mode" in
 		echo "== umask after start_service"
 		umask
 		observe_lease_sync
+		echo "== service_triggers"
+		service_triggers
 
 		if [ "$STEP2" = "stop" ]; then
 			echo "== stop"
