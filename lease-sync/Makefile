@@ -39,7 +39,6 @@ endef
 
 define Package/lease-sync/conffiles
 /etc/config/lease-sync
-/etc/lease-sync/
 endef
 
 define Package/lease-sync/install
@@ -52,8 +51,6 @@ define Package/lease-sync/install
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) ./files/lease-sync.config $(1)/etc/config/lease-sync
 
-	$(INSTALL_DIR) $(1)/etc/lease-sync
-
 	$(INSTALL_DIR) $(1)/etc/hotplug.d/dhcp
 	$(INSTALL_DATA) ./files/lease-sync.hotplug $(1)/etc/hotplug.d/dhcp/50-lease-sync
 
@@ -62,6 +59,8 @@ endef
 define Package/lease-sync/postinst
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] || {
+	rm -f /etc/lease-sync/config
+	rmdir /etc/lease-sync 2>/dev/null
 	echo "NOTE: Restart dnsmasq to activate the DHCP hotplug handler:"
 	echo "  /etc/init.d/dnsmasq restart"
 }
