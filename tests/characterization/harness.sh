@@ -259,7 +259,7 @@ case "$mode" in
 		echo "== lease-sync hotplug rc=$?"
 		echo "== ubus send"
 		sed -n 's/^send //p' "$record" |
-			sed 's/,"/,\n"/g'
+			sed 's/, "/,\n"/g'
 		echo "== log"
 		cat "$CHAR_LOG"
 		;;

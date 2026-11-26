@@ -443,7 +443,8 @@ The `hotplug` cases give the dnsmasq script arguments (`DHCP_ACTION`,
 (`DHCP_ENV`, one assignment per line). `dhcp-script.sh` runs with that
 environment only; the case records the variables it forwards to
 `hotplug.d/dhcp`, then the `dhcp.lease` event that lease-sync's hotplug
-script sends when run with them.
+script sends when run with them. As with ubus, an event whose data is
+not a JSON object is not sent.
 
 The `lease-sync` cases change `/etc/config/lease-sync` and start the
 working-tree standalone lease-sync init script: they record its procd

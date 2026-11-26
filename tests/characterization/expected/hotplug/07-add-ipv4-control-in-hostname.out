@@ -1,0 +1,20 @@
+== dhcp-script rc=0
+== hotplug.dhcp env
+ACTION=add
+DNSMASQ_INTERFACE=br-lan
+DNSMASQ_LEASE_EXPIRES=1767229200
+DNSMASQ_TIME_REMAINING=43200
+HOSTNAME=host	7
+IPADDR=192.168.50.107
+MACADDR=02:00:00:00:00:07
+== lease-sync hotplug rc=0
+== ubus send
+dhcp.lease { "action": "add",
+"ip": "192.168.50.107",
+"mac": "02:00:00:00:00:07",
+"hostname": "host\t7",
+"expires": 1767229200,
+"time_remaining": 43200,
+"interface": "br-lan" }
+== log
+lease-sync-hotplug|daemon.debug|add event for 192.168.50.107 published

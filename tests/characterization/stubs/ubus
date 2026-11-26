@@ -1,6 +1,12 @@
 #!/bin/sh
 # Hotplug calls and events are recorded in $FAKE_UBUS_RECORD when set.
+# As with ubus, an event whose data is not a JSON object is not sent.
 if [ -n "$FAKE_UBUS_RECORD" ]; then
+	if [ "$1" = send ] && [ $# -gt 2 ] &&
+		[ "$(jsonfilter -s "$3" -t @ 2>/dev/null)" != object ]; then
+		echo "Command failed: Parsing message data failed" >&2
+		exit 12
+	fi
 	case "$1 $2" in
 		"call hotplug."* | "send "*)
 			echo "$*" >> "$FAKE_UBUS_RECORD"

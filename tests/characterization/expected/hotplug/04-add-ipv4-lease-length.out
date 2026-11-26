@@ -9,12 +9,12 @@ IPADDR=192.168.50.101
 MACADDR=02:00:00:00:00:03
 == lease-sync hotplug rc=0
 == ubus send
-dhcp.lease {"action":"add",
-"ip":"192.168.50.101",
-"mac":"02:00:00:00:00:03",
-"hostname":"host3",
-"time_remaining":86400,
-"lease_length":86400,
-"interface":"br-lan"}
+dhcp.lease { "action": "add",
+"ip": "192.168.50.101",
+"mac": "02:00:00:00:00:03",
+"hostname": "host3",
+"time_remaining": 86400,
+"lease_length": 86400,
+"interface": "br-lan" }
 == log
-lease-sync-hotplug|daemon.info|add event for 192.168.50.101 published
+lease-sync-hotplug|daemon.debug|add event for 192.168.50.101 published

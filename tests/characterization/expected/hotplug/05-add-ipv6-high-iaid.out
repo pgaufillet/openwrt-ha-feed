@@ -14,14 +14,14 @@ IPADDR=fd00:192:168:50::104
 MACADDR=00:01:00:01:2f:00:00:00:02:00:00:00:00:04
 == lease-sync hotplug rc=0
 == ubus send
-dhcp.lease {"action":"add",
-"ip":"fd00:192:168:50::104",
-"mac":"00:01:00:01:2f:00:00:00:02:00:00:00:00:04",
-"hostname":"host6",
-"expires":1767229200,
-"time_remaining":43200,
-"interface":"br-lan",
-"iaid":-1294967296,
-"is_temporary":0}
+dhcp.lease { "action": "add",
+"ip": "fd00:192:168:50::104",
+"mac": "00:01:00:01:2f:00:00:00:02:00:00:00:00:04",
+"hostname": "host6",
+"expires": 1767229200,
+"time_remaining": 43200,
+"interface": "br-lan",
+"iaid": -1294967296,
+"is_temporary": 0 }
 == log
-lease-sync-hotplug|daemon.info|add event for fd00:192:168:50::104 published
+lease-sync-hotplug|daemon.debug|add event for fd00:192:168:50::104 published
