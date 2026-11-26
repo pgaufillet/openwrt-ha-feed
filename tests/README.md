@@ -698,6 +698,11 @@ main
 exit $?
 ```
 
+`common.sh` sets an EXIT trap: a scenario whose `fail` count is above zero
+exits 1 even when `main` returns 0. A scenario that needs its own EXIT trap
+must end it with the handler, e.g. `trap 'rc=$?; cleanup; tests_exit $rc' EXIT`.
+Failed checks inside a test run by `run_nonfatal` stay non-fatal.
+
 ## CI Integration
 
 ### GitHub Actions (Non-Privileged)

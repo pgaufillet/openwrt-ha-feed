@@ -631,7 +631,8 @@ main() {
     local result=0
     local line case_name t24_case before after
 
-    trap cleanup EXIT INT TERM
+    trap 'rc=$?; cleanup; tests_exit $rc' EXIT
+    trap cleanup INT TERM
 
     test_prerequisites || return 1
     WORK_DIR=$(make_temp_dir)

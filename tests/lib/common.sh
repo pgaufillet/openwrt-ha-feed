@@ -181,12 +181,14 @@ test_result() {
 run_nonfatal() {
     local test_fn="$1"
     local reason="$2"
+    local nonfatal_failed_before="$TESTS_FAILED"
 
     if "$test_fn"; then
         # Test passed - no action needed (test function records its own passes)
         :
     else
-        # Test failed - record as non-fatal
+        # Test failed - its failed checks count as one non-fatal failure
+        TESTS_FAILED="$nonfatal_failed_before"
         nonfatal "$test_fn" "$reason"
     fi
     return 0
@@ -225,6 +227,19 @@ summary() {
         return 1
     fi
 }
+
+# EXIT trap: keep a non-zero exit status, else exit 1 if a check failed.
+# A script that sets its own EXIT trap calls it last with the status the
+# trap started with.
+# Usage: tests_exit status
+tests_exit() {
+    if [ "$1" -eq 0 ] && [ "$TESTS_FAILED" -gt 0 ]; then
+        exit 1
+    fi
+    exit "$1"
+}
+
+trap 'tests_exit $?' EXIT
 
 # Reset test counters (useful for running multiple test suites)
 reset_counters() {
