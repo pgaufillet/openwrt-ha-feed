@@ -45,7 +45,7 @@ start_service() {
     config_load lease-sync
 
     local enabled sync_port sync_interval peer_timeout log_level node_id
-    local security_mode psk_key plain_mode_acknowledged
+    local bind_address security_mode psk_key plain_mode_acknowledged
     config_get_bool enabled config enabled 0
 
     # Only this service: ha-cluster runs its own instance regardless
@@ -59,6 +59,7 @@ start_service() {
     config_get peer_timeout config peer_timeout "120"
     config_get log_level config log_level "2"
     config_get node_id config node_id ""
+    config_get bind_address config bind_address ""
     config_get security_mode config security_mode ""
     config_get psk_key config psk_key ""
     config_get_bool plain_mode_acknowledged config plain_mode_acknowledged 0
@@ -69,6 +70,7 @@ start_service() {
     check_range "$peer_timeout" peer_timeout 1 2147483647
     check_range "$log_level" log_level 0 3
     check_line "$node_id" node_id
+    check_line "$bind_address" bind_address
     check_line "$security_mode" security_mode
     check_line "$psk_key" psk_key
     config_list_foreach config peer check_line peer
@@ -99,6 +101,8 @@ EOF
 
     # Add node_id if configured
     [ -n "$node_id" ] && echo "node_id=$node_id" >> "$CONF"
+
+    [ -n "$bind_address" ] && echo "bind_address=$bind_address" >> "$CONF"
 
     [ -n "$security_mode" ] && echo "security_mode=$security_mode" >> "$CONF"
     [ -n "$psk_key" ] && echo "psk_key=$psk_key" >> "$CONF"
