@@ -17,8 +17,11 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_PARALLEL:=1
+MAKE_PATH:=daemon
 
 include $(INCLUDE_DIR)/package.mk
+
+MAKE_FLAGS += STATEDIR=/var/lib/lease-sync
 
 define Package/lease-sync
   SECTION:=net
@@ -39,15 +42,6 @@ define Package/lease-sync/conffiles
 /etc/lease-sync/
 endef
 
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR)/daemon \
-		CC="$(TARGET_CC)" \
-		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		LIBS="-lubus -lubox -lssl -lcrypto" \
-		STATEDIR="/etc/lease-sync"
-endef
-
 define Package/lease-sync/install
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/daemon/lease-sync $(1)/usr/sbin/
@@ -61,17 +55,8 @@ define Package/lease-sync/install
 	$(INSTALL_DIR) $(1)/etc/lease-sync
 
 	$(INSTALL_DIR) $(1)/etc/hotplug.d/dhcp
-	$(INSTALL_BIN) ./files/lease-sync.hotplug $(1)/etc/hotplug.d/dhcp/50-lease-sync
+	$(INSTALL_DATA) ./files/lease-sync.hotplug $(1)/etc/hotplug.d/dhcp/50-lease-sync
 
-endef
-
-define Package/lease-sync/prerm
-#!/bin/sh
-if [ -z "$${IPKG_INSTROOT}" ]; then
-	/etc/init.d/lease-sync stop >/dev/null 2>&1
-	/etc/init.d/lease-sync disable >/dev/null 2>&1
-fi
-exit 0
 endef
 
 define Package/lease-sync/postinst
