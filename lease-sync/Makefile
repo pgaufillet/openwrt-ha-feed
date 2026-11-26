@@ -32,9 +32,9 @@ define Package/lease-sync
 endef
 
 define Package/lease-sync/description
-  High-availability DHCP lease synchronization daemon for dnsmasq.
-  Enables active/active HA clusters by synchronizing DHCP leases
-  between multiple dnsmasq instances via ubus and UDP.
+  Keeps the DHCP lease tables of several dnsmasq nodes in sync. Each
+  node sends its lease changes to its peers over UDP and applies
+  theirs through the dnsmasq ubus lease methods.
 endef
 
 define Package/lease-sync/conffiles
