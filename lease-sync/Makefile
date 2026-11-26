@@ -35,6 +35,8 @@ define Package/lease-sync/description
   Keeps the DHCP lease tables of several dnsmasq nodes in sync. Each
   node sends its lease changes to its peers over UDP and applies
   theirs through the dnsmasq ubus lease methods.
+  Without ha-cluster, add script-on-renewal to /etc/dnsmasq.conf:
+  otherwise lease renewals are not synced.
 endef
 
 define Package/lease-sync/conffiles
@@ -64,6 +66,9 @@ rmdir /etc/lease-sync 2>/dev/null
 [ "$${PKG_UPGRADE}" = 1 ] && exit 0
 echo "NOTE: Restart dnsmasq to activate the DHCP hotplug handler:"
 echo "  /etc/init.d/dnsmasq restart"
+echo "NOTE: Without ha-cluster, lease renewals are synced only if dnsmasq"
+echo "  runs its DHCP script on renewals: add 'script-on-renewal' to"
+echo "  /etc/dnsmasq.conf, then restart dnsmasq."
 exit 0
 endef
 
