@@ -19,6 +19,10 @@ instance [lease-sync]
 	set [syslog] [1]
 end
 rc=0
+== mode at creation
+-rw-------
+== umask after start_service
+0022
 == log
 lease-sync|daemon.info|Generating configuration from UCI
 lease-sync|daemon.info|Configuration generated with 1 peers

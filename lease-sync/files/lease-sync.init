@@ -42,10 +42,9 @@ start_service() {
 
     [ -d /var/etc ] || mkdir -p /var/etc
 
-    # May hold the PSK: readable by root only
+    # May hold the PSK: readable by root only from its creation
     rm -f "$CONF"
-    touch "$CONF"
-    chmod 0600 "$CONF"
+    (umask 077; : > "$CONF")
 
     cat > "$CONF" <<EOF
 # Auto-generated from /etc/config/lease-sync

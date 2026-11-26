@@ -10,6 +10,10 @@ config lease-sync 'config'
 
 == start_service
 rc=0
+== mode at creation
+(not created)
+== umask after start_service
+0022
 == log
 lease-sync|daemon.info|lease-sync disabled in UCI configuration
 == mode /var/etc/lease-sync.conf

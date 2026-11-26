@@ -448,7 +448,8 @@ script sends when run with them.
 The `lease-sync` cases change `/etc/config/lease-sync` and start the
 working-tree standalone lease-sync init script: they record its procd
 instance, log lines, and the generated `/var/etc/lease-sync.conf` with
-its mode. A case may set `STEP2=stop` to observe a stop after the start.
+its mode, both once created (before the key is written) and once
+written. A case may set `STEP2=stop` to observe a stop after the start.
 A case whose `psk_key` reaches the log fails.
 
 An intended behaviour change is recorded by regenerating the expected

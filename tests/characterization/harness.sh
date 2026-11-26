@@ -281,14 +281,42 @@ case "$mode" in
 			show_file "$conf"
 		}
 
+		# Records the mode of the config at the first of these commands
+		# run once the init removed it and it exists again: before the
+		# key is written, whatever writes it
+		created=/tmp/char-created
+		spy_creation() {
+			rm() {
+				command rm "$@"
+				[ -e "$conf" ] || armed=1
+			}
+			for cmd in cat chmod echo printf touch; do
+				eval "$cmd() { record_creation; command $cmd \"\$@\"; }"
+			done
+		}
+		record_creation() {
+			[ -n "$armed" ] && [ -f "$conf" ] && [ ! -f "$created" ] || return 0
+			if grep -q '^psk_key=' "$conf"; then
+				command echo "(key written first)" > "$created"
+			else
+				ls -l "$conf" | cut -d' ' -f1 > "$created"
+			fi
+		}
+
 		echo "== uci"
 		uci export lease-sync
 
 		load_init /char-lease-sync-init
 
 		echo "== start_service"
+		spy_creation
 		start_service
 		echo "rc=$?"
+		unset -f rm cat chmod echo printf touch
+		echo "== mode at creation"
+		command cat "$created" 2>/dev/null || echo "(not created)"
+		echo "== umask after start_service"
+		umask
 		observe_lease_sync
 
 		if [ "$STEP2" = "stop" ]; then
