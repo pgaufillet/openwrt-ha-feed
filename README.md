@@ -166,7 +166,6 @@ VIPs:
    /etc/config/owsync
    /etc/config/lease-sync
    /etc/owsync/
-   /etc/lease-sync/
    /etc/apk/keys/ha_feed_apk.pem
    EOF
    ```
