@@ -39,7 +39,7 @@ release to `feeds.conf`:
 # OpenWrt 25.12
 echo "src-git ha_feed https://github.com/pgaufillet/openwrt-ha-feed.git;openwrt-25.12" >> feeds.conf
 
-./scripts/feeds update ha_feed
+./scripts/feeds update -a
 ./scripts/feeds install -a -p ha_feed
 ```
 
