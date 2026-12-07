@@ -332,44 +332,17 @@ Start the cluster:
 
 ```bash
 # Disable odhcpd, let dnsmasq handle all DHCP/RA
-uci set dhcp.odhcpd.enabled='0'
+/etc/init.d/odhcpd disable
+/etc/init.d/odhcpd stop
 uci set dhcp.lan.dhcpv6='server'
 uci set dhcp.lan.ra='server'
 uci commit dhcp
-/etc/init.d/odhcpd stop
 /etc/init.d/dnsmasq restart
 ```
 
-This enables full DHCPv6 lease sync but loses odhcpd-specific features (PD relay, NDP proxy).
+dnsmasq serves DHCPv6 only while odhcpd is disabled or not installed: its init script checks `/etc/init.d/odhcpd enabled`, which `stop` alone does not change. dnsmasq then serves DHCPv6 and lease-sync copies its leases to the peers, but odhcpd's PD relay and NDP proxy are lost. A copy does not carry the client DUID: after a failover, the new node may not recognise IPv6 clients.
 
-**Advanced Workaround - Hybrid Architecture (UNTESTED):** For experienced users who need odhcpd's unique features:
-
-```bash
-# /etc/config/dhcp - dnsmasq handles RA + DHCPv6 + DNS (lease-sync works)
-config dhcp 'lan'
-    option interface 'lan'
-    option dhcpv4 'server'
-    option dhcpv6 'server'      # dnsmasq handles DHCPv6 addresses
-    option ra 'server'          # dnsmasq sends RA
-
-# CRITICAL: Explicitly disable odhcpd on LAN interface
-config dhcp 'lan_odhcpd'
-    option interface 'lan'
-    option ra 'disabled'        # Don't send RA (dnsmasq does it)
-    option dhcpv6 'disabled'    # Don't do DHCPv6 (dnsmasq does it)
-    option ndp 'hybrid'         # NDP proxy only
-
-# odhcpd global settings
-config odhcpd 'odhcpd'
-    option maindhcp '0'
-```
-
-This should preserve:
-- ✅ DHCPv6 lease sync (via dnsmasq + lease-sync)
-- ✅ NDP proxy (odhcpd)
-- ⚠️ PD relay to downstream (works, but downstream may experience lease expiration delay on failover)
-
-**⚠️ Warning:** This hybrid configuration has not been tested in production. Requires experienced user configuration. Please report any issues.
+Running odhcpd next to dnsmasq, for its NDP proxy or PD relay, gives no DHCPv6 lease sync: while odhcpd is enabled, dnsmasq serves no DHCPv6.
 
 ## Troubleshooting
 
