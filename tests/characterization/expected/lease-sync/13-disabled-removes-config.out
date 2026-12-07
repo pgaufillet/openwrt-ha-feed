@@ -1,0 +1,24 @@
+== uci
+package lease-sync
+
+config lease-sync 'config'
+	option enabled '0'
+	option sync_port '5378'
+	option sync_interval '30'
+	option peer_timeout '120'
+	option log_level '2'
+
+== start_service
+rc=0
+== mode at creation
+(not created)
+== umask after start_service
+0022
+== log
+lease-sync|daemon.info|Standalone service disabled in /etc/config/lease-sync
+== mode /var/etc/lease-sync.conf
+(absent)
+== /var/etc/lease-sync.conf
+(absent)
+== service_triggers
+reload_trigger [lease-sync]

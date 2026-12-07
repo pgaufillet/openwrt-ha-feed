@@ -38,6 +38,9 @@ check_range() {
 }
 
 start_service() {
+    # Also on the early returns: procd then drops the running instance
+    rm -f "$CONF"
+
     [ -d /var/lib/lease-sync ] || mkdir -p /var/lib/lease-sync
 
     # Generate configuration from UCI
@@ -86,7 +89,6 @@ start_service() {
     [ -d /var/etc ] || mkdir -p /var/etc
 
     # May hold the PSK: readable by root only from its creation
-    rm -f "$CONF"
     (umask 077; : > "$CONF")
 
     cat > "$CONF" <<EOF
