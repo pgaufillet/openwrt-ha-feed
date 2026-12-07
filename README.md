@@ -308,7 +308,7 @@ Start the cluster:
 
 ## Security
 
-- **Encryption**: All sync traffic encrypted with AES-256-GCM (PSK)
+- **Encryption**: Sync traffic is encrypted with AES-256-GCM when `encryption_key` is set (PSK). Without it, owsync and lease-sync run in plain mode and log a warning.
 - **Key Management**: Keys stored in config files, never exposed on command line
 - **Network**: Designed for trusted LAN segments; use VPN for untrusted networks
 
