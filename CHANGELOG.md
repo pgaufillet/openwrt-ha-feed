@@ -63,6 +63,8 @@ Package:
   binary changes, so a package upgrade runs the new daemon. A change to
   `/etc/config/network` no longer restarts it.
 - New `bind_address` option for the standalone service.
+- The `node_id` option of the standalone service is gone: the daemon
+  always replaced it with the id it generates.
 - Invalid values in `/etc/config/lease-sync` (a port out of range, a
   log level outside 0-3, a newline in a value) are refused: the service
   logs the faulty option and does not start.
