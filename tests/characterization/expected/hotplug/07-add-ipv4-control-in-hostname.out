@@ -14,7 +14,6 @@ dhcp.lease { "action": "add",
 "mac": "02:00:00:00:00:07",
 "hostname": "host\t7",
 "expires": 1767229200,
-"time_remaining": 43200,
 "interface": "br-lan" }
 == log
 lease-sync-hotplug|daemon.debug|add event for 192.168.50.107 published

@@ -21,7 +21,6 @@ dhcp.lease { "action": "old",
 "mac": "02:00:00:00:00:01",
 "hostname": "newname",
 "expires": 1767229200,
-"time_remaining": 43200,
 "client_id": "01:02:00:00:00:00:01",
 "interface": "br-lan" }
 == log

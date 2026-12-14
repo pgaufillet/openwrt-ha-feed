@@ -586,7 +586,7 @@ test_lease_event_fields() {
         return 1
     fi
     local field
-    for field in '"expires":[0-9]+[,}]' '"time_remaining":[0-9]+[,}]' \
+    for field in '"expires":[0-9]+[,}]' \
                  '"client_id":"[^"]+"' '"interface":"[^"]+"'; do
         if echo "$add" | grep -qE "$field"; then
             pass "Add event for $ip carries ${field%%:*}"
@@ -595,6 +595,12 @@ test_lease_event_fields() {
             result=1
         fi
     done
+    if echo "$add" | grep -q '"time_remaining"'; then
+        fail "Add event for $ip carries time_remaining, which nothing reads: $add"
+        result=1
+    else
+        pass "Add event for $ip carries no time_remaining"
+    fi
 
     if [ -n "$del" ]; then
         pass "Release of $ip gives a del event"

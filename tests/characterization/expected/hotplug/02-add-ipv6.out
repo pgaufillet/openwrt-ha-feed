@@ -19,7 +19,6 @@ dhcp.lease { "action": "add",
 "mac": "00:01:00:01:2f:00:00:00:02:00:00:00:00:02",
 "hostname": "host6",
 "expires": 1767229200,
-"time_remaining": 43200,
 "interface": "br-lan",
 "iaid": 305419896,
 "is_temporary": 0 }

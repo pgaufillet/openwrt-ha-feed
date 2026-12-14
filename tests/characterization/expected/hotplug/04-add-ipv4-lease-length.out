@@ -13,7 +13,6 @@ dhcp.lease { "action": "add",
 "ip": "192.168.50.101",
 "mac": "02:00:00:00:00:03",
 "hostname": "host3",
-"time_remaining": 86400,
 "lease_length": 86400,
 "interface": "br-lan" }
 == log
