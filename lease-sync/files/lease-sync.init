@@ -27,13 +27,13 @@ check_line() {
     esac
 }
 
-# Usage: check_range <value> <option> <min> <max>
+# Usage: check_range <value> <option> <min> <max> [<unit>]
 check_range() {
     case "$1" in
     ''|*[!0-9]*) ;;
     *) [ "$1" -ge "$3" ] 2>/dev/null && [ "$1" -le "$4" ] 2>/dev/null && return 0 ;;
     esac
-    logger -t lease-sync -p daemon.err "Invalid $2: must be a number from $3 to $4"
+    logger -t lease-sync -p daemon.err "Invalid $2: must be a number${5:+ of $5} from $3 to $4"
     invalid=1
 }
 
@@ -69,9 +69,9 @@ start_service() {
 
     local invalid=""
     check_range "$sync_port" sync_port 1 65535
-    # The daemon arms its timer in milliseconds, in an int
-    check_range "$sync_interval" sync_interval 1 2147483
-    check_range "$peer_timeout" peer_timeout 1 2147483647
+    # Seconds; the daemon arms its timer in milliseconds, in an int
+    check_range "$sync_interval" sync_interval 1 2147483 seconds
+    check_range "$peer_timeout" peer_timeout 1 2147483647 seconds
     check_range "$log_level" log_level 0 3
     check_line "$node_id" node_id
     check_line "$bind_address" bind_address

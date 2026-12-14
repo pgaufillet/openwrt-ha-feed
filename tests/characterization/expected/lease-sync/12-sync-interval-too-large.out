@@ -16,7 +16,7 @@ rc=1
 == umask after start_service
 0022
 == log
-lease-sync|daemon.err|Invalid sync_interval: must be a number from 1 to 2147483
+lease-sync|daemon.err|Invalid sync_interval: must be a number of seconds from 1 to 2147483
 lease-sync|daemon.err|Not starting: invalid values in /etc/config/lease-sync
 == mode /var/etc/lease-sync.conf
 (absent)
