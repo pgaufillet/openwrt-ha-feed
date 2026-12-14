@@ -45,13 +45,11 @@ Daemon 1.2.2:
   the key command works with OpenWrt's BusyBox.
 
 Package:
-- The configuration generated for the standalone service, which may
-  hold the PSK, moves from `/etc/lease-sync/config` on flash to
-  `/var/etc/lease-sync.conf` in RAM. It is created readable by root only
-  (it was readable by everyone for a moment at each start) and removed
-  when the service stops. The old file, which stayed after a stop and
-  went into sysupgrade backups, is removed on upgrade, and so is
-  `/etc/lease-sync` once empty.
+- The configuration generated for the standalone service moves from
+  `/etc/lease-sync/config` on flash to `/var/etc/lease-sync.conf` in
+  RAM. It is created readable by root only and removed when the service
+  stops. The upgrade removes the old file, and `/etc/lease-sync` once
+  empty.
 - DHCPv6 leases with an IAID of 2^31 or more replicate with their IAID.
   They reached the peers with IAID 0, so a peer stored the wrong IAID or
   its dnsmasq refused the lease.
