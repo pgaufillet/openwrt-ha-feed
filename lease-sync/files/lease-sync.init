@@ -141,11 +141,3 @@ stop_service() {
 service_triggers() {
     procd_add_reload_trigger "lease-sync"
 }
-
-# lease-sync does not support SIGHUP config reload, so reload_service()
-# performs a full restart (stop + start). Brief sync gap during restart.
-reload_service() {
-    logger -t lease-sync -p daemon.info "Restarting lease-sync daemon (full restart, no SIGHUP support)"
-    stop
-    start
-}

@@ -60,8 +60,9 @@ Package:
   event printed "hostname: not found". The hotplug script logs them at
   debug level instead of info.
 - The standalone service restarts when its configuration or the daemon
-  binary changes, so a package upgrade runs the new daemon. A change to
-  `/etc/config/network` no longer restarts it.
+  binary changes, so a package upgrade runs the new daemon. A reload
+  with the configuration unchanged, or a change to
+  `/etc/config/network`, no longer restarts it.
 - New `bind_address` option for the standalone service.
 - The `node_id` option of the standalone service is gone: the daemon
   always replaced it with the id it generates.

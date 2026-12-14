@@ -92,7 +92,8 @@ show_dir() {
 # Usage: load_init [<init script>]
 # The init script (default ha-cluster's) without rc.common: procd calls are
 # printed, and start/stop run the service functions directly, stop in
-# rc.common's order (procd_kill ends the instances).
+# rc.common's order (procd_kill ends the instances); reload runs
+# reload_service if the script has one, start otherwise, as rc.common.
 load_init() {
 	. "${1:-/etc/init.d/ha-cluster}"
 
@@ -110,6 +111,13 @@ load_init() {
 		procd_kill ha-cluster
 		if type service_stopped >/dev/null 2>&1; then
 			service_stopped
+		fi
+	}
+	reload() {
+		if type reload_service >/dev/null 2>&1; then
+			reload_service
+		else
+			start
 		fi
 	}
 }
@@ -324,9 +332,9 @@ case "$mode" in
 		echo "== service_triggers"
 		service_triggers
 
-		if [ "$STEP2" = "stop" ]; then
-			echo "== stop"
-			stop
+		if [ -n "$STEP2" ]; then
+			echo "== $STEP2"
+			$STEP2
 			echo "rc=$?"
 			observe_lease_sync
 		fi
