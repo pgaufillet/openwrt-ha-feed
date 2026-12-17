@@ -29,11 +29,17 @@ afterwards (see [Upgrading](#upgrading-to-201)).
 
 ### dnsmasq-ha
 - The security fixes OpenWrt 25.12 backported to dnsmasq 2.93:
-  CVE-2026-93006, CVE-2026-93007, CVE-2026-93008, CVE-2026-93009 and
-  CVE-2026-93011, and fixes for a double free, information disclosure,
-  heap out-of-bounds reads and writes, a TFTP directory escape and
-  unchecked characters passed to the DHCP script in
+  CVE-2026-93006, CVE-2026-93007, CVE-2026-93008, CVE-2026-93009,
+  CVE-2026-93011 and CVE-2026-133730, and fixes for a double free,
+  use-after-free bugs, information disclosure, heap out-of-bounds reads
+  and writes, DNSSEC validation bypasses, a DHCPv6 infinite loop, a TFTP
+  directory escape and unchecked characters passed to the DHCP script in
   `DNSMASQ_SUPPLIED_HOSTNAME`.
+- A DHCP client can no longer register the DNS name `wpad` by sending a
+  hostname such as `wpad.lan`, which the default bogus hostname block
+  let through.
+- Queries to upstream DNS servers use connected UDP sockets, which
+  makes forged replies harder to inject (SAD DNS).
 - Also from OpenWrt: reloads on SIGHUP are no longer slow.
 
 ### lease-sync
