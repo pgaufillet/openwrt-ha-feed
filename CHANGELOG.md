@@ -11,7 +11,7 @@ the major version changes when an upgrade needs action (configuration
 schema change, all nodes upgraded together). Each package keeps its own
 version.
 
-## [2.0.1] - Unreleased
+## [2.0.1] - 2026-12-18
 
 Security and bug fix release: dnsmasq-ha gets the dnsmasq security
 fixes of OpenWrt 25.12, and lease-sync 1.2.2 fixes its OpenWrt service.
