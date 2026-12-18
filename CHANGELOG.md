@@ -54,8 +54,9 @@ Package:
 - The configuration generated for the standalone service moves from
   `/etc/lease-sync/config` on flash to `/var/etc/lease-sync.conf` in
   RAM. It is created readable by root only and removed when the service
-  stops. The upgrade removes the old file, and `/etc/lease-sync` once
-  empty.
+  stops. The old file, which may hold the key, is kept but no longer
+  used: a note says so at each package install or upgrade until you
+  remove it.
 - DHCPv6 leases with an IAID of 2^31 or more replicate with their IAID.
   They reached the peers with IAID 0, so a peer stored the wrong IAID or
   its dnsmasq refused the lease.

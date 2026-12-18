@@ -542,12 +542,17 @@ packages from `packages/`. It checks that:
   `apk` cannot index the package files, so the test puts the installed
   one in `/etc/apk/cache` under the name `apk fix` looks for.
 
-A last case uses the T24 `13-production-node` config with ha-cluster and
+One case uses the T24 `13-production-node` config with ha-cluster and
 the standalone lease-sync disabled and ha-cluster stopped: the upgrade and
 a reinstall of ha-cluster and lease-sync keep both disabled and the
 configs unchanged. `default_postinst` starts a package's init scripts on
 an upgrade whatever their boot state, so this case reports the starts
 without checking them.
+
+Another installs and reinstalls lease-sync on a node that has an
+`/etc/lease-sync/config`, the config of a lease-sync installed without
+the package or the one earlier packages generated: the file is kept, and
+a note names it. Without the file, there is no note.
 
 The old packages are built from the last commit before the model change
 with the Docker SDK flow (about 30 minutes), from the feed root, into

@@ -61,8 +61,11 @@ endef
 define Package/lease-sync/postinst
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
-rm -f /etc/lease-sync/config
-rmdir /etc/lease-sync 2>/dev/null
+[ -f /etc/lease-sync/config ] && {
+	echo "NOTE: As of 1.2.2, /etc/lease-sync/config is not used when lease-sync"
+	echo "  is enabled in /etc/config/lease-sync. In that case,"
+	echo "  /etc/lease-sync/config can be removed."
+}
 [ "$${PKG_UPGRADE}" = 1 ] && exit 0
 echo "NOTE: Restart dnsmasq to activate the DHCP hotplug handler:"
 echo "  /etc/init.d/dnsmasq restart"

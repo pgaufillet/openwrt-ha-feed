@@ -19,9 +19,13 @@
 #     apk, leave the config, daemons and boot state unchanged; the
 #     reinstall starts ha-cluster once and leaves keepalived alone
 #
-# A last case disables ha-cluster and the standalone lease-sync and stops
+# One case disables ha-cluster and the standalone lease-sync and stops
 # ha-cluster before the upgrade: the upgrade and a reinstall of both keep
 # them disabled and the configs unchanged.
+#
+# Another installs and reinstalls lease-sync on a node that has a
+# /etc/lease-sync/config: the file is kept and a note names it. Without
+# the file, there is no note.
 #
 # Each case runs in a throwaway node container with procd, without a
 # network: veth pairs stand for the lan and backend links, so keepalived
@@ -205,6 +209,7 @@ test_prerequisites() {
         ls "$OLD_PKG_DIR/$pkg"-[0-9]*.apk >/dev/null 2>&1 || missing="$missing old/$pkg"
         ls "$PKG_DIR/$pkg"-[0-9]*.apk >/dev/null 2>&1 || missing="$missing $pkg"
     done
+    ls "$PKG_DIR"/lease-sync-[0-9]*.apk >/dev/null 2>&1 || missing="$missing lease-sync"
     if [ -n "$missing" ]; then
         fail "Packages missing in tests/packages:$missing (see tests/README.md, T26)"
         return 1
@@ -620,6 +625,83 @@ test_disabled() {
     return $rc
 }
 
+# /etc/lease-sync/config is the config of a lease-sync installed without
+# the package, or the one earlier packages generated: lease-sync keeps it
+# and says when it is not used.
+test_lease_sync_old_config() {
+    local case_name="lease-sync-old-config"
+    local conf="/etc/lease-sync/config"
+    local rc=0
+    local log="$LOG_DIR/$case_name"
+    local expected step script status
+
+    subheader "Install: lease-sync with $conf present"
+
+    if ! start_old_node "$case_name" "-"; then
+        fail "$case_name: node did not start"
+        return 1
+    fi
+    if ! node_sh "apk del --no-network lease-sync" > "$log-del.log" 2>&1 ||
+       node_sh "[ -e /usr/sbin/lease-sync ]"; then
+        fail "$case_name: could not remove lease-sync"
+        cat "$log-del.log"
+        return 1
+    fi
+    node_sh "mkdir -p /etc/lease-sync && printf 'peer=172.30.0.11\n' > $conf"
+    expected=$(node_sh "md5sum $conf")
+
+    for step in install reinstall; do
+        if [ "$step" = install ]; then
+            script="post-install"
+            node_sh 'apk add --no-network --allow-untrusted /upgrade/lease-sync-[0-9]*.apk' \
+                > "$log-$step.log" 2>&1
+            status=$?
+        else
+            script="post-upgrade"
+            apk_reinstall lease-sync > "$log-$step.log" 2>&1
+            status=$?
+        fi
+        if [ "$status" -ne 0 ] || grep -q ERROR "$log-$step.log" ||
+           ! grep -q "lease-sync-.*$script" "$log-$step.log"; then
+            fail "$case_name: $step failed, or did not run the lease-sync $script script"
+            cat "$log-$step.log"
+            rc=1
+            continue
+        fi
+        if [ -n "$expected" ] && [ "$(node_sh "md5sum $conf" 2>/dev/null)" = "$expected" ]; then
+            pass "$case_name: $step keeps $conf"
+        else
+            fail "$case_name: $step removed or changed $conf"
+            rc=1
+            # Give the next step the same start
+            node_sh "mkdir -p /etc/lease-sync && printf 'peer=172.30.0.11\n' > $conf"
+        fi
+        if grep -q "NOTE: .*$conf" "$log-$step.log" &&
+           grep -q "enabled in /etc/config/lease-sync" "$log-$step.log" &&
+           grep -q "$conf can be removed" "$log-$step.log"; then
+            pass "$case_name: $step prints the note on $conf"
+        else
+            fail "$case_name: $step prints no note on $conf"
+            cat "$log-$step.log"
+            rc=1
+        fi
+    done
+
+    node_sh "rm -r /etc/lease-sync"
+    apk_reinstall lease-sync > "$log-absent.log" 2>&1
+    if grep -q "lease-sync-.*post-upgrade" "$log-absent.log" &&
+       ! grep -q "$conf" "$log-absent.log"; then
+        pass "$case_name: no note without $conf"
+    else
+        fail "$case_name: note printed without $conf, or lease-sync not reinstalled"
+        cat "$log-absent.log"
+        rc=1
+    fi
+
+    remove_node
+    return $rc
+}
+
 # ============================================
 # Main
 # ============================================
@@ -648,6 +730,7 @@ main() {
         test_case "$case_name" "$t24_case" "$before" "$after" || result=1
     done
     test_disabled || result=1
+    test_lease_sync_old_config || result=1
 
     return $result
 }
